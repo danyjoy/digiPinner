@@ -24,7 +24,6 @@ class _DigipinToLocationPageState extends State<DigipinToLocationPage> {
     if (digipin.length < 10) return isValidDigipin;
     if (digipin.length == 10 &&
         RegExp(r'^[23456789CJKLMPFTcjklmpft]{10}$').hasMatch(digipin)) {
-      print('Valid DIGIPIN: $digipin');
       isValidDigipin = true;
       _digipin = digipin;
     } else {
@@ -34,7 +33,7 @@ class _DigipinToLocationPageState extends State<DigipinToLocationPage> {
   }
 
   void _getCoordinatesFromDigipin(String digipin) {
-    final filteredDigipin = digipin.replaceAll('-', '');
+    final filteredDigipin = digipin.replaceAll('-', '').toUpperCase();
     if (!_checkDigipin(filteredDigipin)) {
       setState(() {
         _statusMessage = _getStatusMessage(filteredDigipin);
@@ -47,6 +46,7 @@ class _DigipinToLocationPageState extends State<DigipinToLocationPage> {
           );
           _coordinates = coordinates;
         } catch (e) {
+          print('Error fetching coordinates: $e');
           _statusMessage = 'Invalid DIGIPIN';
         }
       });

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class LocationUtils {
@@ -25,4 +26,30 @@ class LocationUtils {
         'https://www.google.com/maps/search/?api=1&query=$latitude,$longitude';
     return url;
   }
+
+  static Map<String, LocationAccuracyScale> getLocationAccuracyString(
+    double accuarcy,
+  ) {
+    String accuracystring = '';
+    LocationAccuracyScale locationAccuracy = LocationAccuracyScale.veryPoor;
+    if (accuarcy <= 4) {
+      accuracystring = 'Best ⭐️';
+      locationAccuracy = LocationAccuracyScale.best;
+    } else if (accuarcy <= 8) {
+      accuracystring = 'Fine ✅';
+      locationAccuracy = LocationAccuracyScale.fine;
+    } else if (accuarcy > 9 && accuarcy <= 12) {
+      accuracystring = 'Acceptable ⚠️';
+      locationAccuracy = LocationAccuracyScale.acceptable;
+    } else if (accuarcy > 12 && accuarcy <= 20) {
+      accuracystring = 'Poor ❗️';
+      locationAccuracy = LocationAccuracyScale.poor;
+    } else {
+      accuracystring = 'Very Poor ❌';
+      locationAccuracy = LocationAccuracyScale.veryPoor;
+    }
+    return {accuracystring: locationAccuracy};
+  }
 }
+
+enum LocationAccuracyScale { best, fine, acceptable, poor, veryPoor }

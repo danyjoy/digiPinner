@@ -172,212 +172,247 @@ class _MyHomePageState extends State<MyHomePage> {
         ],
       ),
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            if (_digiPin.isNotEmpty)
-              Column(
-                children: [
-                  Text(
-                    'Your DigiPin 🎯',
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              if (_digiPin.isNotEmpty)
+                Column(
+                  children: [
+                    Text(
+                      'Your DigiPin 🎯',
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                      child: Expanded(
+                        child: Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: Colors.red.shade500,
+                              width: 4,
+                              style: BorderStyle.solid,
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.red.shade700,
+                                Colors.red.shade300,
+                              ],
+                              transform: GradientRotation(
+                                0.785398,
+                              ), // 45 degrees
+                            ),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          margin: const EdgeInsets.symmetric(vertical: 12),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _digiPin,
+                                style: TextStyle(
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              IconButton(
+                                icon: const Icon(
+                                  Icons.copy,
+                                  color: Colors.white,
+                                ),
+                                tooltip: 'Copy to clipboard',
+                                onPressed: () {
+                                  Clipboard.setData(
+                                    ClipboardData(text: _digiPin),
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (_googleMapsUrl != null)
+                      Padding(
+                        padding: const EdgeInsets.all(32.0),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: QrImageView(
+                            data: _googleMapsUrl!,
+                            version: QrVersions.auto,
+                            backgroundColor: Colors.white,
+                            padding: const EdgeInsets.all(16.0),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              if (_latitude != null && _longitude != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16.0),
+                  child: Text(
+                    'Lat: ${_latitude!.toStringAsFixed(6)}, Long: ${_longitude!.toStringAsFixed(6)}',
                     style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      fontStyle: FontStyle.italic,
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    child: Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: Colors.red.shade500,
-                            width: 4,
-                            style: BorderStyle.solid,
-                          ),
-                          borderRadius: BorderRadius.circular(8),
-                          gradient: LinearGradient(
-                            colors: [Colors.red.shade700, Colors.red.shade300],
-                            transform: GradientRotation(0.785398), // 45 degrees
-                          ),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        margin: const EdgeInsets.symmetric(vertical: 12),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                ),
+              if (_status.isNotEmpty && _isLoading)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: Text(
+                    _status,
+                    style: const TextStyle(color: Colors.grey),
+                  ),
+                ),
+              if (_digiPin.isEmpty)
+                Column(
+                  children: [
+                    if (_isLoading)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 16.0),
+                        child: CircularProgressIndicator(),
+                      ),
+                    if (!_isLoading)
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
                           children: [
-                            Text(
-                              _digiPin,
-                              style: TextStyle(
-                                fontSize: 32,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
+                            ElevatedButton(
+                              onPressed: _isLoading ? null : _getLocation,
+                              style: ElevatedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16.0,
+                                  vertical: 16.0,
+                                ),
+                                textStyle: const TextStyle(
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                iconSize: 30,
+                                side: BorderSide(
+                                  color: const Color(0xFFB39DDB),
+                                  width: 2,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.room),
+                                  const Text('Get My DIGIPIN'),
+                                ],
                               ),
                             ),
-                            IconButton(
-                              icon: const Icon(Icons.copy, color: Colors.white),
-                              tooltip: 'Copy to clipboard',
+                            const SizedBox(height: 16),
+                            TextButton.icon(
                               onPressed: () {
-                                Clipboard.setData(
-                                  ClipboardData(text: _digiPin),
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        DigipinToLocationPage(),
+                                  ),
                                 );
                               },
+                              label: const Text(
+                                "Have a DIGIPIN? Find the location",
+                                style: TextStyle(color: Colors.black87),
+                              ),
+                              icon: Icon(Icons.swap_horiz),
+                              style: TextButton.styleFrom(
+                                backgroundColor: Colors.deepPurple.shade200,
+                                iconColor: Colors.black87,
+                              ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                  ),
-                  if (_googleMapsUrl != null)
-                    Padding(
-                      padding: const EdgeInsets.all(32.0),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: QrImageView(
-                          data: _googleMapsUrl!,
-                          version: QrVersions.auto,
-                          backgroundColor: Colors.white,
-                          padding: const EdgeInsets.all(16.0),
+                  ],
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            LocationUtils.openInGoogleMaps(
+                              _latitude!,
+                              _longitude!,
+                            );
+                          },
+                          icon: const Icon(Icons.location_searching),
+                          label: const Text('Verify'),
                         ),
                       ),
-                    ),
-                ],
-              ),
-            if (_latitude != null && _longitude != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16.0),
-                child: Text(
-                  'Lat: ${_latitude!.toStringAsFixed(6)}, Long: ${_longitude!.toStringAsFixed(6)}',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontStyle: FontStyle.italic,
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: _reset,
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Reset'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            DigiPinUtils.shareDigiPin(_digiPin, _googleMapsUrl);
+                          },
+                          icon: const Icon(Icons.share),
+                          label: const Text('Share'),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            if (_status.isNotEmpty && _isLoading)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Text(
-                  _status,
-                  style: const TextStyle(color: Colors.grey),
+              if (_accuracy != null && _accuracy! > 0.0)
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      SizedBox(height: 8),
+                      Text(
+                        'Accuracy: ${LocationUtils.getLocationAccuracyString(_accuracy!).entries.first.key}',
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey.shade300,
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        LocationUtils.getLocationAccuracyString(
+                                  _accuracy!,
+                                ).entries.first.value.index <
+                                LocationAccuracyScale.acceptable.index
+                            ? '*Accuracy: ${_accuracy!.toStringAsFixed(2)} meters'
+                            : 'Accuracy: ${_accuracy!.toStringAsFixed(2)} meters. Please try again by stepping out or moving to a better location.',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey.shade300,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            if (_digiPin.isEmpty)
-              Column(
-                children: [
-                  if (_isLoading)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16.0),
-                      child: CircularProgressIndicator(),
-                    ),
-                  if (!_isLoading)
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          ElevatedButton(
-                            onPressed: _isLoading ? null : _getLocation,
-                            style: ElevatedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16.0,
-                                vertical: 16.0,
-                              ),
-                              textStyle: const TextStyle(
-                                fontSize: 30,
-                                fontWeight: FontWeight.bold,
-                              ),
-                              iconSize: 30,
-                              side: BorderSide(
-                                color: const Color(0xFFB39DDB),
-                                width: 2,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.room),
-                                const Text('Get My DIGIPIN'),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          TextButton.icon(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => DigipinToLocationPage(),
-                                ),
-                              );
-                            },
-                            label: const Text(
-                              "Have a DIGIPIN? Find the location",
-                              style: TextStyle(color: Colors.black87),
-                            ),
-                            icon: Icon(Icons.swap_horiz),
-                            style: TextButton.styleFrom(
-                              backgroundColor: Colors.deepPurple.shade200,
-                              iconColor: Colors.black87,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                ],
-              )
-            else
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          LocationUtils.openInGoogleMaps(
-                            _latitude!,
-                            _longitude!,
-                          );
-                        },
-                        icon: const Icon(Icons.location_searching),
-                        label: const Text('Verify'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: _reset,
-                        icon: const Icon(Icons.refresh),
-                        label: const Text('Reset'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          DigiPinUtils.shareDigiPin(_digiPin, _googleMapsUrl);
-                        },
-                        icon: const Icon(Icons.share),
-                        label: const Text('Share'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            if (_accuracy != null && _accuracy! > 0.0)
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Text(
-                  '*Accuracy: ${_accuracy!.toStringAsFixed(2)} meters',
-                  style: TextStyle(fontSize: 14, color: Colors.grey.shade300),
-                ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
