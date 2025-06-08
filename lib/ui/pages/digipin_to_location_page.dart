@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class DigipinToLocationPage extends StatefulWidget {
-  const DigipinToLocationPage({Key? key}) : super(key: key);
+  const DigipinToLocationPage({super.key});
 
   @override
   _DigipinToLocationPageState createState() => _DigipinToLocationPageState();
