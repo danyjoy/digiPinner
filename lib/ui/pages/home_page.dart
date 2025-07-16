@@ -300,10 +300,8 @@ class _MyHomePageState extends State<MyHomePage> {
                                   fontWeight: FontWeight.bold,
                                 ),
                                 iconSize: 30,
-                                side: BorderSide(
-                                  color: const Color(0xFFB39DDB),
-                                  width: 2,
-                                ),
+                                elevation: 4,
+                                backgroundColor: Colors.grey.shade900,
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
