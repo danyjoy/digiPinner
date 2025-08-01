@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
@@ -25,6 +26,9 @@ class _MyHomePageState extends State<MyHomePage> {
   String _digiPin = '';
   String? _googleMapsUrl;
   bool _isLoading = false;
+  Timer? _timer;
+  int counter = 0;
+  final _maxRetryCount = 6;
 
   void _reset() {
     setState(() {
@@ -33,6 +37,7 @@ class _MyHomePageState extends State<MyHomePage> {
       _accuracy = null;
       _status = '';
       _digiPin = '';
+      counter = 0;
     });
   }
 
@@ -88,11 +93,13 @@ class _MyHomePageState extends State<MyHomePage> {
     );
 
     setState(() {
-      _latitude = position.latitude;
-      _longitude = position.longitude;
-      _accuracy = position.accuracy;
-      _status = 'Location fetched!';
-      _isLoading = false;
+      if (_accuracy == null || _accuracy! > position.accuracy) {
+        _latitude = position.latitude;
+        _longitude = position.longitude;
+        _accuracy = position.accuracy;
+        _status = 'Location fetched!';
+        _isLoading = false;
+      }
     });
 
     try {
@@ -112,11 +119,24 @@ class _MyHomePageState extends State<MyHomePage> {
         _isLoading = false;
       });
     }
+    if (counter == 0) {
+      _startLocationTimer();
+    } else if (counter == _maxRetryCount) {
+      _timer?.cancel();
+    }
   }
 
   void _loadMoreInfo() {
     const String url = "https://www.indiapost.gov.in/VAS/Pages/digipin.aspx";
     launchUrl(Uri.parse(url));
+  }
+
+  void _startLocationTimer() {
+    _timer = Timer.periodic(Duration(seconds: 5), (timer) {
+      counter++;
+      debugPrintStack(label: 'Location Timer: $counter');
+      _getLocation();
+    });
   }
 
   @override
@@ -266,7 +286,7 @@ class _MyHomePageState extends State<MyHomePage> {
                     ),
                   ),
                 ),
-              if (_status.isNotEmpty && _isLoading)
+              if (_status.isNotEmpty && _isLoading && _digiPin.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8.0),
                   child: Text(
@@ -383,7 +403,6 @@ class _MyHomePageState extends State<MyHomePage> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      SizedBox(height: 8),
                       Text(
                         'Accuracy: ${LocationUtils.getLocationAccuracyString(_accuracy!).entries.first.key}',
                         style: TextStyle(
@@ -393,18 +412,25 @@ class _MyHomePageState extends State<MyHomePage> {
                         ),
                       ),
                       SizedBox(height: 8),
-                      Text(
-                        LocationUtils.getLocationAccuracyString(
-                                  _accuracy!,
-                                ).entries.first.value.index <
-                                LocationAccuracyScale.acceptable.index
-                            ? '*Accuracy: ${_accuracy!.toStringAsFixed(2)} meters'
-                            : 'Accuracy: ${_accuracy!.toStringAsFixed(2)} meters. Please try again by stepping out or moving to a better location.',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey.shade300,
-                        ),
-                        textAlign: TextAlign.center,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            '*Accuracy: ${_accuracy!.toStringAsFixed(2)} meters',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey.shade300,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          SizedBox(width: 8),
+                          if (LocationUtils.getLocationAccuracyString(
+                                    _accuracy!,
+                                  ).entries.first.value.index >
+                                  LocationAccuracyScale.acceptable.index &&
+                              _timer?.isActive == true)
+                            RefreshProgressIndicator(),
+                        ],
                       ),
                     ],
                   ),

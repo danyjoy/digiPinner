@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:digipin/utils/digipin_utils.dart';
 import 'package:digipin/utils/location_utils.dart';
 import 'package:flutter/material.dart';
@@ -7,10 +9,10 @@ class DigipinToLocationPage extends StatefulWidget {
   const DigipinToLocationPage({super.key});
 
   @override
-  _DigipinToLocationPageState createState() => _DigipinToLocationPageState();
+  DigipinToLocationPageState createState() => DigipinToLocationPageState();
 }
 
-class _DigipinToLocationPageState extends State<DigipinToLocationPage> {
+class DigipinToLocationPageState extends State<DigipinToLocationPage> {
   String _statusMessage = 'Please enter a DIGIPIN';
   Map<String, double> _coordinates = {};
   String _digipin = '';
@@ -46,7 +48,7 @@ class _DigipinToLocationPageState extends State<DigipinToLocationPage> {
           );
           _coordinates = coordinates;
         } catch (e) {
-          print('Error fetching coordinates: $e');
+          log('Error fetching coordinates: $e');
           _statusMessage = 'Invalid DIGIPIN';
         }
       });
